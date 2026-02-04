@@ -1,103 +1,57 @@
-import { headers } from "next/headers";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 
-import { LatestPost } from "@/app/_components/post";
-import { auth } from "@/server/better-auth";
-import { getSession } from "@/server/better-auth/server";
-import { api, HydrateClient } from "@/trpc/server";
+export default function HomePage() {
+  return (
+    <main className="flex min-h-screen flex-col items-center justify-center bg-[#050505] text-white">
+      <div className="container flex flex-col items-center justify-center gap-8 px-4 py-16 text-center">
+        
+        {/* Studio Header */}
+        <header className="space-y-2">
+          <h1 className="text-6xl font-black tracking-[0.2em] text-white sm:text-[5rem]">
+            RAUDRA <span className="text-orange-500">STUDIOS</span>
+          </h1>
+          <div className="h-1 w-full bg-gradient-to-r from-transparent via-orange-500 to-transparent opacity-50" />
+        </header>
 
-export default async function Home() {
-	const hello = await api.post.hello({ text: "from tRPC" });
-	const session = await getSession();
+        {/* Game Feature */}
+        <section className="mt-12 max-w-2xl space-y-6 rounded-2xl border border-white/10 bg-white/5 p-8 backdrop-blur-sm">
+          <h2 className="text-3xl font-bold tracking-widest text-orange-400">
+            ASTRA: ASCENDANCE
+          </h2>
+          <p className="text-xl leading-relaxed text-gray-300">
+            A new era of <span className="text-white font-semibold">Voxel-based MOBA</span> combat is unfolding.
+          </p>
+          <div className="inline-flex items-center gap-2 rounded-full bg-orange-500/10 px-4 py-1 text-sm font-mono text-orange-500 border border-orange-500/20">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-orange-500"></span>
+            </span>
+            System Status: Forging in Progress
+          </div>
+        </section>
 
-	if (session) {
-		void api.post.getLatest.prefetch();
-	}
+        {/* Action Button */}
+        <div className="mt-8">
+          <Link
+            href="/api/auth/signin"
+            className="group relative inline-flex items-center justify-center overflow-hidden rounded-md bg-orange-600 px-8 py-3 font-bold text-white transition-all hover:bg-orange-500"
+          >
+            <span className="relative">JOIN THE ALPHA</span>
+          </Link>
+        </div>
 
-	return (
-		<HydrateClient>
-			<main className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-[#2e026d] to-[#15162c] text-white">
-				<div className="container flex flex-col items-center justify-center gap-12 px-4 py-16">
-					<h1 className="font-extrabold text-5xl tracking-tight sm:text-[5rem]">
-						Create <span className="text-[hsl(280,100%,70%)]">T3</span> App
-					</h1>
-					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-8">
-						<Link
-							className="flex max-w-xs flex-col gap-4 rounded-xl bg-white/10 p-4 hover:bg-white/20"
-							href="https://create.t3.gg/en/usage/first-steps"
-							target="_blank"
-						>
-							<h3 className="font-bold text-2xl">First Steps →</h3>
-							<div className="text-lg">
-								Just the basics - Everything you need to know to set up your
-								database and authentication.
-							</div>
-						</Link>
-						<Link
-							className="flex max-w-xs flex-col gap-4 rounded-xl bg-white/10 p-4 hover:bg-white/20"
-							href="https://create.t3.gg/en/introduction"
-							target="_blank"
-						>
-							<h3 className="font-bold text-2xl">Documentation →</h3>
-							<div className="text-lg">
-								Learn more about Create T3 App, the libraries it uses, and how
-								to deploy it.
-							</div>
-						</Link>
-					</div>
-					<div className="flex flex-col items-center gap-2">
-						<p className="text-2xl text-white">
-							{hello ? hello.greeting : "Loading tRPC query..."}
-						</p>
+        {/* Footer */}
+        <footer className="mt-20 flex flex-col items-center gap-4 text-sm text-gray-500">
+          <p>© 2026 Raudra Studios. All rights reserved.</p>
+          <a 
+            href="mailto:ceo@raudrastudios.com" 
+            className="transition-colors hover:text-orange-400"
+          >
+            Contact: <span className="font-mono">ceo@raudrastudios.com</span>
+          </a>
+        </footer>
 
-						<div className="flex flex-col items-center justify-center gap-4">
-							<p className="text-center text-2xl text-white">
-								{session && <span>Logged in as {session.user?.name}</span>}
-							</p>
-							{!session ? (
-								<form>
-									<button
-										className="rounded-full bg-white/10 px-10 py-3 font-semibold no-underline transition hover:bg-white/20"
-										formAction={async () => {
-											"use server";
-											const res = await auth.api.signInSocial({
-												body: {
-													provider: "github",
-													callbackURL: "/",
-												},
-											});
-											if (!res.url) {
-												throw new Error("No URL returned from signInSocial");
-											}
-											redirect(res.url);
-										}}
-									>
-										Sign in with Github
-									</button>
-								</form>
-							) : (
-								<form>
-									<button
-										className="rounded-full bg-white/10 px-10 py-3 font-semibold no-underline transition hover:bg-white/20"
-										formAction={async () => {
-											"use server";
-											await auth.api.signOut({
-												headers: await headers(),
-											});
-											redirect("/");
-										}}
-									>
-										Sign out
-									</button>
-								</form>
-							)}
-						</div>
-					</div>
-
-					{session?.user && <LatestPost />}
-				</div>
-			</main>
-		</HydrateClient>
-	);
+      </div>
+    </main>
+  );
 }
